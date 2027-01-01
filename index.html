@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<!-- The page can load and send nothing: what is entered leaves it only through the mail program. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Lagom</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#14233b;--soft:#4b5c78;--line:#c9d4e6;--main:#2456a6;--field:#eaf1fc;--warn:#8a3b00;--free:#ffd9b8;--holiday:#ffef9e;--want:#bfe6c8;--not:#f6c4c8}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101a2b;--ink:#eef3fb;--soft:#aebdd6;--line:#33435f;--field:#1a2942;--warn:#ffb98a;--free:#8a4d1c;--holiday:#6b5a10;--want:#1f6134;--not:#7c2b34}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+header{background:var(--main);color:#fff;padding:20px 16px}
+header>div,main{max-width:1040px;margin:auto}
+header>div{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font-size:30px;line-height:1.15;margin:0}
+h2{font-size:18px;margin:0 0 8px}
+header p{margin:4px 0 0;overflow-wrap:anywhere}
+main{padding:20px 16px 40px;display:grid;gap:28px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+button,select,.send{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #f28c38;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.row button{overflow-wrap:anywhere}
+.row button[aria-pressed=true]{border:2px solid var(--ink);font-weight:600;padding:7px 13px}
+.row button[aria-pressed=true]::before{content:"✓ "}
+[data-k=FREE]{background:var(--free)}[data-k=HOLIDAY]{background:var(--holiday)}[data-k=WANT]{background:var(--want)}[data-k=NOT]{background:var(--not)}
+#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#cal button{padding:4px 2px;min-height:62px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:17px;overflow:hidden}
+#cal .wd{min-height:44px;justify-content:center;font-size:14px;border:0;background:var(--field)}
+#cal span{font-size:13px;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#cal .mix{background:linear-gradient(135deg,var(--want) 50%,var(--not) 50%)}
+textarea{font:inherit;width:100%;min-height:80px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;margin-bottom:20px}
+#out{overflow-wrap:anywhere;background:var(--field);border-radius:8px;padding:14px;margin:0 0 12px;min-height:80px}
+#out h3{font-size:16px;margin:0}#out ul{margin:0 0 8px;padding-left:20px}#out p{margin:0 0 8px}
+.check{display:flex;gap:10px;align-items:center;min-height:44px}
+input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--main)}
+#name{font-size:18px;font-weight:600}
+#problem{max-width:1040px;margin:24px auto;padding:0 16px}
+.send{display:inline-block;background:var(--main);border-color:var(--main);color:#fff;text-decoration:none;font-weight:600}
+.send:not([href]){opacity:.5;cursor:default}
+small{color:var(--soft);font-size:14px;display:block;margin-bottom:8px}
+.warn{color:var(--warn);font-weight:600;margin:0 0 12px}
+</style>
+</head>
+<body>
+<header><div>
+<div><h1 id="title">Lagom</h1><p id="name"></p><p id="team" hidden></p><p id="until" hidden></p></div>
+<select id="lang" aria-label="Language / Sprache"><option value="en">English</option><option value="de">Deutsch</option></select>
+</div></header>
+<noscript><p style="padding:16px">This page needs JavaScript. Diese Seite braucht JavaScript.</p></noscript>
+<div id="problem" class="warn" role="alert" hidden></div>
+<main id="form" hidden>
+<section>
+<h2 id="s1"></h2><div class="row" id="kinds"></div>
+<div id="shiftbox"><h2 id="s2"></h2><div class="row" id="shifts"></div></div>
+<div id="weightbox"><h2 id="sw"></h2><div class="row" id="weights"></div></div>
+<h2 id="s3"></h2><div id="cal"></div>
+</section>
+<section>
+<h2><label for="note" id="s4"></label></h2><textarea id="note" maxlength="300"></textarea>
+<label class="check"><input type="checkbox" id="revoke"><span id="revoket"></span></label>
+<small id="earlier"></small>
+<h2 id="s5"></h2><div id="out" aria-live="polite"></div>
+<p class="warn" id="long" hidden></p>
+<div class="row"><a class="send" id="send"></a><button type="button" id="copy"></button><button type="button" id="undo"></button><button type="button" id="clear"></button></div>
+<small id="to"></small><small id="hint"></small>
+</section>
+</main>
+<script>
+'use strict';
+{
+// Everything about the team and the person comes from the link that Lagom creates (WishForm.cs), from the part behind "#", which browsers do not send to the server:
+// #m=2027-02&k=<public key>&to=roster@example.org&n=Anna Berg&until=2027-01-15&t=Ward 3&s=Early&s=Night
+// The text is what WishFormatReader.cs reads, and the encryption is described in WishSeal.cs. Change them together.
+const T={
+en:{key:{FREE:'FREE',HOLIDAY:'HOLIDAY',WANT:'WANT',NOT:'NOT',NOTE:'NOTE'},revokeAll:'REVOKE: ALL',name:{FREE:'Free day',HOLIDAY:'Holiday',WANT:'Want to work',NOT:'Not this shift'},
+  weight:{'!':'Important','':'Normal','?':'Less important'},title:m=>'Wishes for '+m,until:d=>'Please answer by '+d+'.',s1:'What do you wish?',s2:'Which shift?',sw:'How important is it?',s3:'Tap the days',s4:'Note (optional)',s5:'Your wishes',
+  any:'Any shift',all:d=>'All days: '+d,nothing:'Nothing chosen yet.',revoket:'Revoke all previous wishes',revoked:'All previous wishes for this month are revoked.',
+  earlier:'If you have sent wishes for this month before, they stay, and these are added. Tick this box if only the new ones should count.',
+  send:'Open in mail program',copy:'Copy encrypted text',copied:'Copied',nocopy:'Copying is not possible here',undo:'Undo',clear:'Start again',
+  to:a=>'The mail goes to '+a+'. It is encrypted, so you cannot read your wishes in it later.',
+  hint:c=>'Tapping a weekday marks all of these days. If the mail program does not open, copy the encrypted text and send it to the address above, with the subject "'+c+'". Nothing is sent before you press Send in your mail program.',
+  long:'The text is too long for some mail programs. If its end "]]" is missing in the mail, use "Copy encrypted text".',
+  mail:'These are my encrypted wishes. Please do not change them.',
+  nolink:'This link is not complete. Please open the whole link from your mail.',nocrypto:'This browser cannot encrypt your wishes. Please use a newer one, or answer the mail in your own words.'},
+de:{key:{FREE:'FREI',HOLIDAY:'URLAUB',WANT:'WUNSCH',NOT:'NICHT',NOTE:'NOTIZ'},revokeAll:'WIDERRUF: ALLES',name:{FREE:'Frei',HOLIDAY:'Urlaub',WANT:'Möchte arbeiten',NOT:'Diese Schicht nicht'},
+  weight:{'!':'Wichtig','':'Normal','?':'Weniger wichtig'},title:m=>'Wünsche für '+m,until:d=>'Bitte bis '+d+' antworten.',s1:'Was wünschst du dir?',s2:'Welche Schicht?',sw:'Wie wichtig ist es?',s3:'Tage antippen',s4:'Notiz (freiwillig)',s5:'Deine Wünsche',
+  any:'Egal welche Schicht',all:d=>'Alle Tage: '+d,nothing:'Noch nichts ausgewählt.',revoket:'Alle bisherigen Wünsche widerrufen',revoked:'Alle bisherigen Wünsche für diesen Monat werden widerrufen.',
+  earlier:'Falls du für diesen Monat schon Wünsche geschickt hast, bleiben sie bestehen, und diese kommen dazu. Setze das Häkchen, wenn nur die neuen gelten sollen.',
+  send:'Im Mailprogramm öffnen',copy:'Verschlüsselten Text kopieren',copied:'Kopiert',nocopy:'Kopieren ist hier nicht möglich',undo:'Rückgängig',clear:'Neu beginnen',
+  to:a=>'Die Mail geht an '+a+'. Sie ist verschlüsselt, du kannst deine Wünsche darin später also nicht lesen.',
+  hint:c=>'Ein Wochentag markiert alle diese Tage. Falls sich das Mailprogramm nicht öffnet, kopiere den verschlüsselten Text und schicke ihn mit dem Betreff „'+c+'“ an die Adresse oben. Gesendet wird erst, wenn du im Mailprogramm auf Senden drückst.',
+  long:'Der Text ist für manche Mailprogramme zu lang. Falls in der Mail das Ende „]]“ fehlt, nimm „Verschlüsselten Text kopieren“.',
+  mail:'Das sind meine verschlüsselten Wünsche. Bitte nicht ändern.',
+  nolink:'Dieser Link ist nicht vollständig. Bitte öffne den ganzen Link aus deiner Mail.',nocrypto:'Dieser Browser kann deine Wünsche nicht verschlüsseln. Bitte nimm einen neueren oder antworte mit eigenen Worten auf die Mail.'}};
+const KINDS=['FREE','HOLIDAY','WANT','NOT'],WEIGHTS=['!','','?'],LONGEST_LINK=1900; // Outlook cuts links at about 2,000 characters.
+const $=i=>document.getElementById(i);
+let year,month,days,address,shifts,team,person,publicKey,until,code,s,past,sealed='',turn=0;
+
+function readLink(){
+  const p=new URLSearchParams(location.hash.slice(1)),m=/^(20\d\d)-(0[1-9]|1[0-2])$/.exec(p.get('m')||'');
+  s={lang:(navigator.language||'').startsWith('de')?'de':'en',kind:'FREE',shift:'',weight:'',note:'',revoke:false,marks:{}};past=[]; // marks: "day|kind|shift" -> "!", "" or "?"
+  address=/^[^\s@<>,;:"()[\]\\?&]+@[^\s@<>,;:"()[\]\\?&]+\.[^\s@<>,;:"()[\]\\?&]+$/.test(p.get('to')||'')?p.get('to'):'';
+  publicKey=/^[\w-]{87}$/.test(p.get('k')||'')?Uint8Array.from(atob(p.get('k').replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0)):null;
+  if(!m||!address||!publicKey){fail('nolink');return}
+  if(!globalThis.crypto?.subtle){fail('nocrypto');return}
+  [year,month]=[+m[1],+m[2]];
+  days=new Date(year,month,0).getDate();
+  shifts=[...new Set(p.getAll('s').map(x=>x.trim()).filter(x=>x&&x.length<=60&&!/[,;:\n]/.test(x)))].slice(0,40);
+  team=(p.get('t')||'').slice(0,100);person=(p.get('n')||'').slice(0,100);
+  const u=/^(20\d\d)-(\d\d)-(\d\d)$/.exec(p.get('until')||'');
+  until=u?new Date(+u[1],u[2]-1,+u[3]):null;
+  code='LAGOM '+year+'-'+String(month).padStart(2,'0');
+  try{const old=JSON.parse(sessionStorage.getItem(location.hash));if(old)s={...s,...old}}catch{} // After a reload. The browser forgets it with the tab.
+  $('problem').hidden=true;$('form').hidden=false;
+  draw();
+}
+function fail(why){
+  turn++;$('form').hidden=true;$('problem').hidden=false;$('lang').value=s.lang;
+  $('problem').textContent=T[s.lang][why];$('problem').dataset.why=why;
+  $('title').textContent='Lagom';for(const i of ['name','team','until'])$(i).textContent='';
+}
+
+const has=k=>k==='WANT'||k==='NOT',id=(d,k,h)=>d+'|'+k+'|'+h;
+const own=d=>Object.keys(s.marks).filter(m=>m.startsWith(d+'|')).map(m=>m.split('|'));
+const weight=()=>s.kind==='HOLIDAY'?'':s.weight; // Holidays have no importance.
+function set(d,on){
+  const k=s.kind,h=has(k)?s.shift:'';
+  if(!on){delete s.marks[id(d,k,h)];return}
+  for(const [,k2,h2] of own(d))
+    if(!has(k)||!has(k2)||h2===h||(k2===k&&(!h||!h2))||(k==='WANT'&&!h)||(k2==='WANT'&&!h2&&k==='NOT'))delete s.marks[id(d,k2,h2)];
+  s.marks[id(d,k,h)]=weight();
+}
+const remember=()=>past.push({marks:{...s.marks}});
+function tap(list){
+  remember();
+  const h=has(s.kind)?s.shift:'',all=list.every(d=>s.marks[id(d,s.kind,h)]===weight());
+  list.forEach(d=>set(d,!all));draw();
+}
+/** Returns the wishes of a kind by their first day: [first, last, shift, weight]. */
+function parts(k){
+  const found=[];
+  for(const h of ['',...shifts])for(const w of WEIGHTS){
+    const ds=[];for(let d=1;d<=days;d++)if(s.marks[id(d,k,h)]===w)ds.push(d);
+    for(let i=0;i<ds.length;){let j=i;while(ds[j+1]===ds[j]+1)j++;found.push([ds[i],ds[j],h,w]);i=j+1}
+  }
+  return found.sort((a,b)=>a[0]-b[0]);
+}
+const note=()=>s.note.replace(/\s+/g,' ').trim();
+const isEmpty=()=>!Object.keys(s.marks).length&&!note()&&!s.revoke;
+function text(){
+  const t=T[s.lang],lines=[code];
+  if(s.revoke)lines.push(t.revokeAll);
+  for(const k of KINDS){const p=parts(k);if(p.length)lines.push(t.key[k]+': '+p.map(([a,b,h,w])=>(b>a?a+'-'+b:a)+(h?' '+h:'')+w).join(', '))}
+  if(note())lines.push(t.key.NOTE+': '+note());
+  return lines.join('\n');
+}
+
+// See WishSeal.cs.
+const join=(...a)=>{const r=new Uint8Array(a.reduce((n,x)=>n+x.byteLength,0));let i=0;for(const x of a){r.set(new Uint8Array(x),i);i+=x.byteLength}return r};
+async function seal(words){
+  const c=crypto.subtle,curve={name:'ECDH',namedCurve:'P-256'},encode=x=>new TextEncoder().encode(x);
+  const pair=await c.generateKey(curve,false,['deriveBits']),point=await c.exportKey('raw',pair.publicKey);
+  const shared=await c.deriveBits({name:'ECDH',public:await c.importKey('raw',publicKey,curve,false,[])},pair.privateKey,256);
+  const bits=new Uint8Array(await c.deriveBits({name:'HKDF',hash:'SHA-256',salt:join(point,publicKey),info:encode('Lagom wishes 1')},await c.importKey('raw',shared,'HKDF',false,['deriveBits']),352));
+  const header=join(new Uint8Array([1]),(await c.digest('SHA-256',publicKey)).slice(0,8));
+  let plain=encode(words);plain=join(plain,encode(' '.repeat((64-plain.length%64)%64))); // Hides the length.
+  const cipher=await c.encrypt({name:'AES-GCM',iv:bits.slice(32),additionalData:header},await c.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt']),plain);
+  return btoa(String.fromCharCode(...join(header,point,cipher)));
+}
+
+function button(bid,label,pressed,data){
+  const b=document.createElement('button');b.type='button';b.id=bid;b.textContent=label; // Never as HTML: names come from the link.
+  if(pressed!==null)b.setAttribute('aria-pressed',pressed);
+  Object.assign(b.dataset,data);return b;
+}
+const element=(tag,words)=>{const e=document.createElement(tag);e.textContent=words;return e};
+const date=(d,o)=>d.toLocaleDateString(s.lang==='de'?'de-DE':'en-GB',o);
+function draw(){
+  const t=T[s.lang];
+  document.documentElement.lang=s.lang;
+  for(const i of ['s1','s2','sw','s3','s4','s5','send','undo','clear','long','copy','revoket','earlier'])$(i).textContent=t[i];
+  $('title').textContent=document.title=t.title(date(new Date(year,month-1,1),{month:'long',year:'numeric'}));
+  $('name').textContent=person;$('name').hidden=!person;
+  $('team').textContent=team;$('team').hidden=!team;
+  $('until').textContent=until?t.until(date(until,{day:'numeric',month:'long',year:'numeric'})):'';$('until').hidden=!until;
+  $('to').textContent=t.to(address);$('hint').textContent=t.hint(code);$('lang').value=s.lang;$('revoke').checked=s.revoke;
+  if($('note').value!==s.note)$('note').value=s.note;
+  const kinds=shifts.length?KINDS:KINDS.filter(k=>k!=='NOT');
+  $('kinds').replaceChildren(...kinds.map(k=>button('k-'+k,t.name[k],k===s.kind,{k})));
+  $('shiftbox').hidden=!has(s.kind)||!shifts.length;
+  $('shifts').replaceChildren(...(s.kind==='WANT'?['',...shifts]:shifts).map(h=>button('h-'+(shifts.indexOf(h)+1),h||t.any,h===s.shift,{h})));
+  $('weightbox').hidden=s.kind==='HOLIDAY';
+  $('weights').replaceChildren(...WEIGHTS.map((w,i)=>button('p-'+i,t.weight[w],w===s.weight,{w})));
+  const cells=[];
+  for(let i=0;i<7;i++){ // 1 January 2024 was a Monday.
+    const day=new Date(2024,0,1+i),b=button('w-'+i,date(day,{weekday:'short'}),null,{w:i});
+    b.className='wd';b.setAttribute('aria-label',t.all(date(day,{weekday:'long'})));cells.push(b);
+  }
+  for(let i=(new Date(year,month-1,1).getDay()+6)%7;i>0;i--)cells.push(document.createElement('i'));
+  for(let d=1;d<=days;d++){
+    const o=own(d),used=[...new Set(o.map(x=>x[1]))];
+    const b=button('d-'+d,d,o.length>0,used.length===1?{d,k:used[0]}:{d}),names=[date(new Date(year,month-1,d),{weekday:'long',day:'numeric',month:'long'})];
+    if(used.length>1)b.className='mix';
+    for(const [,k,h] of o){
+      const w=s.marks[id(d,k,h)];
+      b.append(element('span',(has(k)?(k==='NOT'?'− ':'+ ')+(h||t.any):t.name[k])+(w?' '+w:'')));
+      names.push(t.name[k]+(has(k)?' '+(h||t.any):'')+(w?', '+t.weight[w]:''));
+    }
+    b.setAttribute('aria-label',names.join(', '));
+    cells.push(b);
+  }
+  $('cal').replaceChildren(...cells);out();
+}
+/** Shows the wishes in words, and prepares the encrypted mail. */
+function out(){
+  const t=T[s.lang],lines=[],day=d=>date(new Date(year,month-1,d),{weekday:'short',day:'numeric',month:'short'});
+  if(s.revoke)lines.push(element('p',t.revoked));
+  for(const k of KINDS){
+    const p=parts(k);if(!p.length)continue;
+    const list=document.createElement('ul');
+    for(const [a,b,h,w] of p)list.append(element('li',day(a)+(b>a?' – '+day(b):'')+(has(k)?': '+(h||t.any):'')+(w?' ('+t.weight[w].toLowerCase()+')':'')));
+    lines.push(element('h3',t.name[k]),list);
+  }
+  if(note())lines.push(element('p',note()));
+  $('out').replaceChildren(...(lines.length?lines:[element('p',t.nothing)]));
+  $('undo').disabled=!past.length;
+  try{sessionStorage.setItem(location.hash,JSON.stringify(s))}catch{}
+  prepare();
+}
+async function prepare(){
+  const now=++turn,empty=isEmpty(),words=text(),explanation=T[s.lang].mail;
+  sealed='';$('send').removeAttribute('href');$('copy').disabled=true;$('long').hidden=true; // Never an old text.
+  if(empty)return;
+  let data;
+  try{data=await seal(words)}catch{if(now===turn)fail('nolink');return} // The key is no point of the curve.
+  if(now!==turn)return;
+  sealed='[[LAGOM1|'+explanation+'|'+data+']]';
+  const href='mailto:'+encodeURIComponent(address).replace('%40','@')+'?subject='+encodeURIComponent(code)+'&body='+encodeURIComponent(sealed);
+  $('send').href=href;$('copy').disabled=false;$('long').hidden=href.length<=LONGEST_LINK;
+}
+const click=(e,f)=>{const b=e.target.closest('button');if(!b)return;const i=b.id;f(b);$(i)?.focus({preventScroll:true})};
+$('kinds').onclick=e=>click(e,b=>{s.kind=b.dataset.k;if(s.kind==='NOT'&&!s.shift)s.shift=shifts[0];draw()});
+$('shifts').onclick=e=>click(e,b=>{s.shift=b.dataset.h;draw()});
+$('weights').onclick=e=>click(e,b=>{s.weight=b.dataset.w;draw()});
+$('cal').onclick=e=>click(e,b=>{
+  if(b.dataset.d){tap([+b.dataset.d]);return}
+  // A weekday leaves days alone that are free or holiday for another reason.
+  const list=[];
+  for(let d=1;d<=days;d++)if((new Date(year,month-1,d).getDay()+6)%7===+b.dataset.w&&!own(d).some(m=>!has(m[1])&&m[1]!==s.kind))list.push(d);
+  if(list.length)tap(list);
+});
+$('lang').onchange=e=>{s.lang=e.target.value;if($('form').hidden)fail($('problem').dataset.why);else draw()};
+$('note').oninput=e=>{s.note=e.target.value;out()};
+$('revoke').onchange=e=>{s.revoke=e.target.checked;out()};
+$('undo').onclick=()=>{if(past.length){Object.assign(s,past.pop());draw()}};
+$('clear').onclick=()=>{past.push({marks:s.marks,note:s.note,revoke:s.revoke});Object.assign(s,{marks:{},note:'',revoke:false});draw()};
+$('copy').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(sealed)}catch{ok=false}
+  $('copy').textContent=T[s.lang][ok?'copied':'nocopy'];setTimeout(()=>$('copy').textContent=T[s.lang].copy,2500)};
+addEventListener('hashchange',readLink);
+readLink();
+}
+</script>
+</body></html>
